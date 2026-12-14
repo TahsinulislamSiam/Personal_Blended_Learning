@@ -1,0 +1,85 @@
+// Personal Learning Center — Prisma schema (SQLite)
+//
+// One private workspace per person: the files they keep (documents) and the
+// things they must not forget (schedule items). Sign-up is verified with a
+// six-digit code mailed to the account's Gmail address.
+
+generator client {
+  provider     = "prisma-client"
+  engineType   = "client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "sqlite"
+  // The connection string lives in prisma.config.ts (Prisma 7 requirement).
+}
+
+model User {
+  id            Int                @id @default(autoincrement())
+  name          String
+  email         String             @unique
+  passwordHash  String             @map("password_hash")
+  emailVerified Boolean            @default(false) @map("email_verified")
+  verifiedAt    DateTime?          @map("verified_at")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  documents     Document[]
+  schedule      ScheduleItem[]
+  codes         VerificationCode[]
+
+  @@map("users")
+}
+
+model VerificationCode {
+  id         Int       @id @default(autoincrement())
+  userId     Int       @map("user_id")
+  codeHash   String    @map("code_hash")
+  purpose    String    @default("SIGNUP")
+  attempts   Int       @default(0)
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("verification_codes")
+}
+
+model Document {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  title        String
+  description  String?
+  subject      String?
+  kind         String   @default("OTHER")
+  originalName String   @map("original_name")
+  storedName   String   @map("stored_name")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  tags         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("documents")
+}
+
+model ScheduleItem {
+  id              Int       @id @default(autoincrement())
+  userId          Int       @map("user_id")
+  title           String
+  notes           String?
+  location        String?
+  startsAt        DateTime  @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  allDay          Boolean   @default(false) @map("all_day")
+  reminderMinutes Int?      @map("reminder_minutes")
+  status          String    @default("PLANNED")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startsAt])
+  @@map("schedule_items")
+}

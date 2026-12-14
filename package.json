@@ -1,0 +1,36 @@
+{
+  "name": "personal-learning-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal Learning Center \u00e2\u20ac\u201d a private library for your PDFs, decks and documents plus a schedule you will not forget.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "setup": "npm install && npm run db:generate && npm run db:deploy",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "db:generate": "npm --workspace server run db:generate",
+    "db:migrate": "npm --workspace server run db:migrate",
+    "db:deploy": "npm --workspace server run db:deploy",
+    "db:studio": "npm --workspace server run db:studio",
+    "build": "npm --workspace web run build",
+    "preview": "npm --workspace web run preview",
+    "start": "npm --workspace server run start",
+    "mail:test": "node scripts/mail-test.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.25.12": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
+  }
+}

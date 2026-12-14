@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+/* ---------------------------------------------------------------------------
+   Personal Learning Center — design tokens
+   Paper cream surfaces, ink text, fern-brown actions and amber highlights.
+--------------------------------------------------------------------------- */
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+
+  --color-paper: #f2f7f0;
+  --color-paper-deep: #e7f0e3;
+  --color-surface: #ffffff;
+  --color-line: #d6e4d1;
+  --color-line-soft: #e3eee0;
+
+  --color-ink: #12241a;
+  --color-ink-soft: #33473c;
+  --color-muted: #566b5e;
+  --color-faint: #788b7e;
+
+  --color-fern-100: #e7f3ea;
+  --color-fern-200: #c8e4cf;
+  --color-fern-300: #94c9a5;
+  --color-fern-400: #4f9b6b;
+  --color-fern-500: #2e7d4f;
+  --color-fern-600: #236440;
+  --color-fern-700: #194f33;
+
+  --color-amber: #a87613;
+  --color-amber-soft: #fdf3d9;
+  --color-sage: #2b6b45;
+  --color-sage-soft: #e2f0e7;
+  --color-brick: #a83c2c;
+  --color-brick-soft: #fbe9e5;
+  --color-sky: #1f6e99;
+  --color-sky-soft: #e6f0f6;
+
+  --radius-card: 1.15rem;
+  --shadow-card: 0 1px 2px rgba(18, 52, 33, 0.06);
+  --shadow-lift: 0 24px 48px -30px rgba(18, 52, 33, 0.35);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: rgba(46, 125, 79, 0.26);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-fern-400);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 0.8rem;
+    border: 1px solid var(--color-line);
+    background: #fbfefb;
+    padding: 0.62rem 0.8rem;
+    color: var(--color-ink);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .field::placeholder {
+    color: var(--color-faint);
+  }
+
+  .field:hover {
+    border-color: var(--color-fern-300);
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--color-fern-400);
+    box-shadow: 0 0 0 4px rgba(46, 125, 79, 0.16);
+    background: #ffffff;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-paper-deep);
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .scroll-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(86, 107, 94, 0.35) transparent;
+  }
+
+  .scroll-slim::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  .scroll-slim::-webkit-scrollbar-thumb {
+    background: rgba(86, 107, 94, 0.3);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fadeUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 180ms ease both;
+  }
+
+  .animate-pop {
+    animation: pop 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
