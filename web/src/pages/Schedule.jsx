@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { useToast } from '../context/ToastContext.jsx';
 import { Button, Card, Chip, EmptyState, Field, IconButton, Input, Modal, Select, Spinner, Textarea } from '../components/ui.jsx';
+import { ScheduleEmptyArt } from '../components/illustrations.jsx';
 import {
   AlertIcon,
   CalendarIcon,
@@ -218,6 +219,7 @@ export function Schedule() {
       ) : items.length === 0 ? (
         <Card>
           <EmptyState
+            art={scope === 'past' ? null : <ScheduleEmptyArt />}
             icon={<CalendarIcon size={20} />}
             title={scope === 'past' ? 'Nothing in the past' : 'Nothing planned yet'}
             description={

@@ -9,3 +9,6 @@ server/prisma/*.db-journal
 server/src/generated/
 .DS_Store
 shots/
+.tmp/
+.resp.token
+.logs/

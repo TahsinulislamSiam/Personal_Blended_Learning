@@ -28,6 +28,7 @@ import {
 } from '../components/icons.jsx';
 import { KIND_FILTERS, SORT_OPTIONS } from '../lib/constants.js';
 import { cx, formatBytes, relativeTime } from '../lib/format.js';
+import { LibraryEmptyArt } from '../components/illustrations.jsx';
 import { canPreview, downloadDocument } from '../lib/files.js';
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx';
 
@@ -363,6 +364,7 @@ export function Documents() {
       ) : items.length === 0 ? (
         <Card>
           <EmptyState
+            art={query || kind !== 'ALL' ? null : <LibraryEmptyArt />}
             icon={<BookIcon size={20} />}
             title={query || kind !== 'ALL' ? 'Nothing matches those filters' : 'Your library is empty'}
             description={

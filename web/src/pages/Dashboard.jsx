@@ -20,6 +20,7 @@ import {
 import { formatBytes, formatDateLong, formatRange, formatTime, dayHeading, dayKey, greeting, relativeTime } from '../lib/format.js';
 import { canPreview, downloadDocument } from '../lib/files.js';
 import { DocumentPreview } from '../components/preview/DocumentPreview.jsx';
+import { LibraryEmptyArt, ScheduleEmptyArt } from '../components/illustrations.jsx';
 import { kindMeta } from '../lib/constants.js';
 
 export function Dashboard() {
@@ -227,7 +228,11 @@ export function Dashboard() {
         <Card className="lg:col-span-2">
           <CardHeader title="Up next" subtitle="The next few plans" icon={<SparkIcon size={16} />} />
           {schedule.upcoming.length === 0 ? (
-            <EmptyState icon={<CalendarIcon size={20} />} title="Nothing coming up" description="Your calendar is empty after today." />
+            <EmptyState
+            art={<ScheduleEmptyArt />}
+            title="Nothing coming up"
+            description="Your calendar is empty after today. Add a class or a deadline."
+          />
           ) : (
             <ul className="divide-y divide-line-soft">
               {schedule.upcoming.map((item) => (
@@ -313,7 +318,7 @@ export function Dashboard() {
         />
         {documents.recent.length === 0 ? (
           <EmptyState
-            icon={<UploadIcon size={20} />}
+            art={<LibraryEmptyArt />}
             title="No documents yet"
             description="Upload anything — a PDF, a deck, a notebook or a .pbix report, up to 30 MB each."
             action={

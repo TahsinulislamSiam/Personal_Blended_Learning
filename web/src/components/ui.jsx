@@ -196,10 +196,22 @@ export function Modal({ open, onClose, title, description, children, footer, siz
 }
 
 /* -------------------------------- Empty state ----------------------------- */
-export function EmptyState({ icon, title, description, action }) {
+/**
+ * Empty card. Pass `art` for a scene (library, calendar, medal) or `icon` for a
+ * small glyph — `art` wins when both are given.
+ */
+export function EmptyState({ icon, art, title, description, action }) {
   return (
-    <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-fern-100 text-fern-500">{icon}</span>
+    <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+      {art ? (
+        <div className="mb-3 w-full max-w-[210px]" aria-hidden="true">
+          {art}
+        </div>
+      ) : (
+        <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-fern-100 text-fern-500">
+          {icon}
+        </span>
+      )}
       <p className="text-sm font-semibold text-ink">{title}</p>
       {description ? <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}

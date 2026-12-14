@@ -109,7 +109,7 @@ export function Verify() {
                 setCode(event.target.value.replace(/\D/g, '').slice(0, 6));
                 setError('');
               }}
-              className="text-center text-2xl font-bold tracking-[0.55em]"
+              className="text-center text-2xl font-bold tracking-[0.5em] [text-indent:0.5em]"
               aria-label="Verification code"
             />
           </Field>

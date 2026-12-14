@@ -27,6 +27,7 @@ import {
 } from '../components/icons.jsx';
 import { cx, formatBytes, formatDateShort } from '../lib/format.js';
 import { downloadCertificate, openCertificate } from '../lib/files.js';
+import { CertificatesEmptyArt } from '../components/illustrations.jsx';
 
 const EMPTY = {
   title: '',
@@ -267,6 +268,7 @@ export function Certifications() {
       ) : items.length === 0 ? (
         <Card>
           <EmptyState
+            art={query || state !== 'ALL' ? null : <CertificatesEmptyArt />}
             icon={<AwardIcon size={20} />}
             title={query || state !== 'ALL' ? 'Nothing matches that filter' : 'No certificates yet'}
             description={

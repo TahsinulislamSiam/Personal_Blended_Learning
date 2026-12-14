@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { BookIcon, CalendarIcon, ShieldIcon, SparkIcon } from './icons.jsx';
+import { HeroArt } from './illustrations.jsx';
 
 const POINTS = [
   { icon: <BookIcon size={16} />, title: 'One shelf for everything', body: 'PDFs, decks, notebooks, .pbix reports, media and archives — all in one place.' },
@@ -39,7 +40,9 @@ export function AuthLayout({ children, footer }) {
             reminders. Open it all from one calm page — no spreadsheets, no lost files.
           </p>
 
-          <ul className="mt-7 grid gap-3 sm:grid-cols-1">
+          <HeroArt className="mt-6 hidden w-full max-w-sm sm:block lg:max-w-md" />
+
+          <ul className="mt-6 grid gap-3 sm:grid-cols-1">
             {POINTS.map((point) => (
               <li key={point.title} className="card flex items-start gap-3 p-3.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-fern-100 text-fern-600">
