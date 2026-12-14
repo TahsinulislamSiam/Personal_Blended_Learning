@@ -26,9 +26,10 @@ import {
   TrashIcon,
   UploadIcon,
 } from '../components/icons.jsx';
-import { ACCEPT_ATTRIBUTE, KIND_FILTERS, SORT_OPTIONS, kindMeta } from '../lib/constants.js';
+import { KIND_FILTERS, SORT_OPTIONS } from '../lib/constants.js';
 import { cx, formatBytes, relativeTime } from '../lib/format.js';
-import { downloadDocument, openDocument } from '../lib/files.js';
+import { canPreview, downloadDocument } from '../lib/files.js';
+import { DocumentPreview } from '../components/preview/DocumentPreview.jsx';
 
 const EMPTY_FORM = { title: '', subject: '', tags: '', description: '' };
 
@@ -54,6 +55,7 @@ export function Documents() {
   const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(null);
+  const [previewing, setPreviewing] = useState(null);
   const [removing, setRemoving] = useState(false);
   const [busyId, setBusyId] = useState(null);
 
@@ -126,16 +128,13 @@ export function Documents() {
     }
   }
 
-  async function onOpen(doc) {
-    setBusyId(doc.id);
-    try {
-      const result = await openDocument(doc);
-      if (result === 'downloaded') toast.info('Downloaded', `${kindMeta(doc.kind).label} files open in their own app.`);
-    } catch (error) {
-      toast.error('Could not open that file', error.message);
-    } finally {
-      setBusyId(null);
+  function onOpen(doc) {
+    if (canPreview(doc)) {
+      setPreviewing(doc);
+      return;
     }
+    toast.info('Downloading', `A ${doc.extension?.toUpperCase() ?? 'file'} like this opens in its own app.`);
+    onDownload(doc);
   }
 
   async function onDownload(doc) {
@@ -196,8 +195,8 @@ export function Documents() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">My library</h1>
           <p className="mt-1 text-sm text-muted">
-            {library.documents} {library.documents === 1 ? 'document' : 'documents'} · {totalStorage} used · PDFs, decks,
-            sheets, notes and e-books.
+            {library.documents} {library.documents === 1 ? 'file' : 'files'} · {totalStorage} used · any format —
+            documents, notebooks, data, media and archives.
           </p>
         </div>
       </header>
@@ -206,7 +205,7 @@ export function Documents() {
       <Card>
         <CardHeader
           title="Add a document"
-          subtitle="Up to 30 MB per file — PDF, DOCX, PPTX, XLSX, TXT, images and more"
+          subtitle="Any file up to 30 MB — PDFs, decks, sheets, notebooks, .pbix, images, audio, video, archives, code"
           icon={<UploadIcon size={16} />}
         />
         <form className="grid gap-4 p-5 lg:grid-cols-5" onSubmit={onUpload}>
@@ -260,7 +259,6 @@ export function Documents() {
             <input
               ref={fileRef}
               type="file"
-              accept={ACCEPT_ATTRIBUTE}
               className="hidden"
               onChange={(event) => pickFile(event.target.files?.[0])}
             />
@@ -346,7 +344,7 @@ export function Documents() {
             type="button"
             onClick={() => setKind(filter.value)}
             className={cx(
-              'rounded-full border px-3 py-1 text-xs font-semibold transition',
+              'inline-flex min-h-8 items-center rounded-full border px-3 py-1.5 text-xs font-semibold transition',
               kind === filter.value
                 ? 'border-fern-300 bg-fern-100 text-fern-700'
                 : 'border-line bg-surface text-muted hover:border-fern-300 hover:text-ink',
@@ -370,7 +368,7 @@ export function Documents() {
             description={
               query || kind !== 'ALL'
                 ? 'Try a different search term, or clear the filters above.'
-                : 'Upload your first PDF, deck or note — it stays on your machine and only you can open it.'
+                : 'Upload anything — a PDF, a deck, a notebook, a .pbix report. It stays on your machine and only you can open it.'
             }
             action={
               query || kind !== 'ALL' ? (
@@ -392,7 +390,7 @@ export function Documents() {
           {items.map((doc) => (
             <Card key={doc.id} className="animate-fade-up flex flex-col p-4">
               <div className="flex items-start gap-3">
-                <KindBadge kind={doc.kind} />
+                <KindBadge kind={doc.kind} extension={doc.extension} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink" title={doc.title}>
                     {doc.title}
@@ -436,6 +434,8 @@ export function Documents() {
           ))}
         </div>
       )}
+
+      <DocumentPreview doc={previewing} onClose={() => setPreviewing(null)} onDownload={onDownload} />
 
       {/* Edit modal */}
       <Modal

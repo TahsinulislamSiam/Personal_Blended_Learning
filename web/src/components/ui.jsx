@@ -44,7 +44,7 @@ export function IconButton({ label, className, children, ...rest }) {
       aria-label={label}
       title={label}
       className={cx(
-        'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition',
+        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-soft transition sm:h-8 sm:w-8',
         'hover:border-fern-300 hover:bg-fern-100 hover:text-ink',
         className,
       )}
@@ -134,8 +134,8 @@ export function Chip({ tone = 'muted', className, children }) {
   );
 }
 
-export function KindBadge({ kind, className }) {
-  const meta = kindMeta(kind);
+export function KindBadge({ kind, extension, className }) {
+  const meta = kindMeta(kind, extension);
   return (
     <span
       className={cx(
@@ -176,7 +176,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-label={title}
         className={cx(
           'animate-fade-up card w-full max-h-[92vh] overflow-y-auto scroll-slim rounded-b-none sm:rounded-b-[var(--radius-card)]',
-          size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
+          size === 'xl' ? 'sm:max-w-5xl' : size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-md',
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line-soft px-5 py-4">

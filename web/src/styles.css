@@ -74,6 +74,9 @@
 
 @layer components {
   .card {
+    /* Grid and flex items default to min-width:auto, which lets one long
+       unbreakable line push the whole column wider than the screen. */
+    min-width: 0;
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
@@ -190,4 +193,127 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Rendered documents — notebook markdown, saved HTML outputs, code previews.
+--------------------------------------------------------------------------- */
+.notebook-md {
+  line-height: 1.6;
+}
+
+.notebook-md > * + * {
+  margin-top: 0.6rem;
+}
+
+.notebook-md h1,
+.notebook-md h2,
+.notebook-md h3,
+.notebook-md h4,
+.notebook-md h5,
+.notebook-md h6 {
+  color: var(--color-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.notebook-md h1 { font-size: 1.35rem; }
+.notebook-md h2 { font-size: 1.15rem; }
+.notebook-md h3 { font-size: 1rem; }
+.notebook-md h4,
+.notebook-md h5,
+.notebook-md h6 { font-size: 0.9rem; }
+
+.notebook-md p,
+.notebook-md li,
+.notebook-md blockquote {
+  font-size: 0.85rem;
+  color: var(--color-ink-soft);
+}
+
+.notebook-md a {
+  color: var(--color-fern-600);
+  text-decoration: underline;
+}
+
+.notebook-md ul,
+.notebook-md ol {
+  padding-left: 1.15rem;
+}
+
+.notebook-md ul { list-style: disc; }
+.notebook-md ol { list-style: decimal; }
+
+.notebook-md li + li {
+  margin-top: 0.2rem;
+}
+
+.notebook-md blockquote {
+  border-left: 3px solid var(--color-fern-300);
+  background: var(--color-fern-100);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.notebook-md code {
+  background: var(--color-paper-deep);
+  border-radius: 0.35rem;
+  padding: 0.05rem 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.notebook-md pre.md-code {
+  background: var(--color-ink);
+  color: #e8f2ea;
+  border-radius: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  overflow-x: auto;
+  font-size: 0.75rem;
+}
+
+.notebook-md pre.md-code code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.notebook-md hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.notebook-md table.md-table,
+.notebook-html table {
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  width: 100%;
+}
+
+.notebook-md th,
+.notebook-md td,
+.notebook-html th,
+.notebook-html td {
+  border: 1px solid var(--color-line);
+  padding: 0.3rem 0.45rem;
+  text-align: left;
+}
+
+.notebook-md th,
+.notebook-html th {
+  background: var(--color-paper-deep);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.notebook-html {
+  font-size: 0.8rem;
+  color: var(--color-ink-soft);
+}
+
+.notebook-html img,
+.notebook-html svg {
+  max-width: 100%;
+  height: auto;
 }

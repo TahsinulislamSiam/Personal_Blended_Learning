@@ -5,6 +5,7 @@ import { Register } from './pages/Register.jsx';
 import { Verify } from './pages/Verify.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Documents } from './pages/Documents.jsx';
+import { Certifications } from './pages/Certifications.jsx';
 import { Schedule } from './pages/Schedule.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import { Spinner } from './components/ui.jsx';
@@ -63,6 +64,7 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="library" element={<Documents />} />
+        <Route path="certifications" element={<Certifications />} />
         <Route path="schedule" element={<Schedule />} />
       </Route>
 

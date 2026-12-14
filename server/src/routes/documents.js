@@ -6,12 +6,11 @@ import { config } from '../config.js';
 import { prisma } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { extensionOf, kindOf, cleanOriginalName, upload } from '../middleware/upload.js';
+import { isInlineSafe, mimeTypeFor, previewModeFor } from '../lib/fileKinds.js';
 import { asyncHandler, fail, ok, zodMessage } from '../util/http.js';
 
 export const documentsRouter = express.Router();
 documentsRouter.use(requireAuth);
-
-const INLINE_SAFE = new Set(['PDF', 'IMAGE', 'TEXT']);
 
 const metaSchema = z.object({
   title: z.string().trim().max(160).optional(),
@@ -30,6 +29,7 @@ function shape(row) {
     extension: extensionOf(row.originalName),
     original_name: row.originalName,
     mime_type: row.mimeType,
+    preview: previewModeFor(row.originalName, row.kind, row.mimeType ?? ''),
     size_bytes: row.sizeBytes,
     tags: row.tags ? row.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
     created_at: row.createdAt,
@@ -38,26 +38,63 @@ function shape(row) {
   };
 }
 
-/** Stream a stored file back, with an ownership check. */
+/**
+ * Stream a stored file back, with an ownership check.
+ *
+ * Single-range requests are honoured so audio and video can seek. Inline
+ * responses carry `CSP: sandbox` and `nosniff`, because an uploaded SVG or HTML
+ * file must never run script on the API origin.
+ */
 async function sendFile(req, res, disposition) {
   const id = Number(req.params.id);
   const row = await prisma.document.findFirst({ where: { id, userId: req.user.id } });
   if (!row) return fail(res, 404, 'That document is not in your library.');
 
   const filePath = path.join(config.uploadDir, row.storedName);
-  if (!fs.existsSync(filePath)) {
+  let stat;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
     return fail(res, 410, 'The stored file is missing from disk. Please upload it again.');
   }
 
+  const mime = mimeTypeFor(row.originalName, row.mimeType);
   const safeName = row.originalName.replace(/["\\\r\n]/g, '');
-  res.setHeader('Content-Type', row.mimeType || 'application/octet-stream');
-  res.setHeader('Content-Length', String(row.sizeBytes));
+
+  res.setHeader('Content-Type', mime);
   res.setHeader(
     'Content-Disposition',
     `${disposition}; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(row.originalName)}`,
   );
   res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  if (disposition === 'inline') res.setHeader('Content-Security-Policy', 'sandbox; default-src \'none\'');
 
+  const range = req.headers.range;
+  const match = typeof range === 'string' ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
+  if (match) {
+    const [, rawStart, rawEnd] = match;
+    let start = rawStart === '' ? null : Number(rawStart);
+    let end = rawEnd === '' ? null : Number(rawEnd);
+    if (start === null && end !== null) {
+      start = Math.max(0, stat.size - end);
+      end = stat.size - 1;
+    } else {
+      start = start ?? 0;
+      end = end === null ? stat.size - 1 : Math.min(end, stat.size - 1);
+    }
+    if (start > end || start >= stat.size) {
+      res.status(416).setHeader('Content-Range', `bytes */${stat.size}`);
+      return res.end();
+    }
+    res.status(206);
+    res.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`);
+    res.setHeader('Content-Length', String(end - start + 1));
+    return fs.createReadStream(filePath, { start, end }).pipe(res);
+  }
+
+  res.setHeader('Content-Length', String(stat.size));
   return fs.createReadStream(filePath).pipe(res);
 }
 
@@ -138,6 +175,7 @@ documentsRouter.post(
 
     const originalName = cleanOriginalName(req.file.originalname);
     const fallbackTitle = originalName.replace(/\.[^.]+$/, '').replace(/[._-]+/g, ' ').trim();
+    const kind = kindOf(originalName);
 
     const row = await prisma.document.create({
       data: {
@@ -146,10 +184,10 @@ documentsRouter.post(
         description: parsed.data.description || null,
         subject: parsed.data.subject || null,
         tags: parsed.data.tags || null,
-        kind: kindOf(originalName),
+        kind,
         originalName,
         storedName: req.file.filename,
-        mimeType: req.file.mimetype || 'application/octet-stream',
+        mimeType: mimeTypeFor(originalName, req.file.mimetype),
         sizeBytes: req.file.size,
       },
     });
@@ -193,10 +231,11 @@ documentsRouter.get(
   asyncHandler(async (req, res) => {
     const row = await prisma.document.findFirst({
       where: { id: Number(req.params.id), userId: req.user.id },
-      select: { kind: true },
+      select: { kind: true, originalName: true, mimeType: true },
     });
     if (!row) return fail(res, 404, 'That document is not in your library.');
-    return sendFile(req, res, INLINE_SAFE.has(row.kind) ? 'inline' : 'attachment');
+    const inline = isInlineSafe(row.originalName, row.kind, row.mimeType ?? '');
+    return sendFile(req, res, inline ? 'inline' : 'attachment');
   }),
 );
 

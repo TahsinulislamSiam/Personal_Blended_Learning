@@ -109,7 +109,7 @@ export function Register() {
                   className="pl-9"
                   type="password"
                   autoComplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder="8+ characters"
                   value={form.password}
                   onChange={set('password')}
                 />
@@ -119,7 +119,7 @@ export function Register() {
               <Input
                 type="password"
                 autoComplete="new-password"
-                placeholder="Same again"
+                placeholder="Repeat it"
                 value={form.confirm}
                 onChange={set('confirm')}
               />

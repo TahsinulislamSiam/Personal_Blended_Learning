@@ -2,13 +2,18 @@ import { Link } from 'react-router-dom';
 import { BookIcon, CalendarIcon, ShieldIcon, SparkIcon } from './icons.jsx';
 
 const POINTS = [
-  { icon: <BookIcon size={16} />, title: 'One shelf for everything', body: 'PDFs, slide decks, spreadsheets, e-books and scans — searchable in seconds.' },
+  { icon: <BookIcon size={16} />, title: 'One shelf for everything', body: 'PDFs, decks, notebooks, .pbix reports, media and archives — all in one place.' },
   { icon: <CalendarIcon size={16} />, title: 'A schedule that remembers', body: 'Classes, deadlines and study blocks, grouped by day with reminders set ahead.' },
   { icon: <ShieldIcon size={16} />, title: 'Yours alone', body: 'A Gmail-verified account, files kept on your own disk, nobody else can open them.' },
 ];
 
-/** Shared frame for the sign-up, code and sign-in screens. */
-export function AuthLayout({ children }) {
+/**
+ * Shared frame for the sign-up, code and sign-in screens.
+ *
+ * `footer` is the small line under the form card. Pass `footer={null}` on the
+ * sign-in screen, where a "sign in instead" link would point at itself.
+ */
+export function AuthLayout({ children, footer }) {
   return (
     <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
       <section className="relative flex flex-1 flex-col justify-between gap-10 overflow-hidden p-6 sm:p-10 lg:p-14">
@@ -57,12 +62,18 @@ export function AuthLayout({ children }) {
       <section className="relative flex flex-1 items-center justify-center border-t border-line bg-paper-deep/60 p-6 sm:p-10 lg:border-t-0 lg:border-l">
         <div className="w-full max-w-md">
           {children}
-          <p className="mt-4 text-center text-[11px] text-faint">
-            <Link to="/login" className="font-semibold text-fern-600 hover:underline">
-              Already registered?
-            </Link>{' '}
-            Sign in instead.
-          </p>
+          {footer === null ? null : (
+            <p className="mt-3 text-center text-[11px] leading-relaxed text-faint">
+              {footer ?? (
+                <>
+                  Already registered?{' '}
+                  <Link to="/login" className="font-semibold text-fern-600 hover:underline">
+                    Sign in instead
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
         </div>
       </section>
     </div>

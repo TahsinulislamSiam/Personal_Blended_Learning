@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import { Card, CardHeader, EmptyState, KindBadge, Spinner, StatCard, Button, Chip } from '../components/ui.jsx';
 import {
   AlertIcon,
+  AwardIcon,
   BookIcon,
   CalendarIcon,
   ClockIcon,
@@ -16,8 +17,9 @@ import {
   SparkIcon,
   UploadIcon,
 } from '../components/icons.jsx';
-import { formatBytes, formatRange, formatTime, dayHeading, dayKey, greeting, relativeTime } from '../lib/format.js';
-import { openDocument, downloadDocument } from '../lib/files.js';
+import { formatBytes, formatDateLong, formatRange, formatTime, dayHeading, dayKey, greeting, relativeTime } from '../lib/format.js';
+import { canPreview, downloadDocument } from '../lib/files.js';
+import { DocumentPreview } from '../components/preview/DocumentPreview.jsx';
 import { kindMeta } from '../lib/constants.js';
 
 export function Dashboard() {
@@ -26,6 +28,7 @@ export function Dashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [previewing, setPreviewing] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -43,13 +46,13 @@ export function Dashboard() {
     load();
   }, [load]);
 
-  async function onOpen(doc) {
-    try {
-      const result = await openDocument(doc);
-      if (result === 'downloaded') toast.info('Downloaded', 'This file type opens in its own app.');
-    } catch (openError) {
-      toast.error('Could not open that file', openError.message);
+  function onOpen(doc) {
+    if (canPreview(doc)) {
+      setPreviewing(doc);
+      return;
     }
+    toast.info('Downloading', 'This file type opens in its own app.');
+    onDownload(doc);
   }
 
   async function onDownload(doc) {
@@ -82,6 +85,7 @@ export function Dashboard() {
   }
 
   const { documents, schedule } = data;
+  const certifications = data.certifications ?? { total: 0, expiring: 0, expired: 0, next: [] };
   const todayCount = schedule.today.length;
 
   return (
@@ -118,7 +122,7 @@ export function Dashboard() {
       </header>
 
       {/* Stats */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           label="Documents"
           value={documents.total}
@@ -147,6 +151,17 @@ export function Dashboard() {
           icon={<CalendarIcon size={16} />}
           tone="amber"
         />
+        <StatCard
+          label="Certificates"
+          value={certifications.total}
+          hint={
+            certifications.expiring + certifications.expired > 0
+              ? `${certifications.expiring + certifications.expired} need attention`
+              : 'All valid'
+          }
+          icon={<AwardIcon size={16} />}
+          tone="fern"
+        />
       </div>
 
       {schedule.overdue.length > 0 ? (
@@ -157,7 +172,7 @@ export function Dashboard() {
             — {schedule.overdue.slice(0, 2).map((item) => item.title).join(', ')}
             {schedule.overdue.length > 2 ? ` and ${schedule.overdue.length - 2} more` : ''}
           </span>
-          <Link to="/schedule?scope=past" className="ml-auto font-semibold underline underline-offset-2">
+          <Link to="/schedule?scope=past" className="ml-auto inline-flex min-h-8 items-center font-semibold underline underline-offset-2">
             Review
           </Link>
         </div>
@@ -171,7 +186,7 @@ export function Dashboard() {
             subtitle="Everything you planned for this day"
             icon={<ClockIcon size={16} />}
             action={
-              <Link to="/schedule" className="text-xs font-semibold text-fern-600 hover:underline">
+              <Link to="/schedule" className="inline-flex min-h-8 items-center text-xs font-semibold text-fern-600 hover:underline">
                 Open schedule →
               </Link>
             }
@@ -217,13 +232,68 @@ export function Dashboard() {
             <ul className="divide-y divide-line-soft">
               {schedule.upcoming.map((item) => (
                 <li key={item.id} className="px-5 py-3">
-                  <p className="text-[10px] font-bold tracking-[0.12em] text-faint uppercase">
+                  <p className="text-[11px] font-bold tracking-[0.1em] text-faint uppercase">
                     {dayHeading(item.starts_at)} · {item.all_day ? 'All day' : formatRange(item.starts_at, item.ends_at)}
                   </p>
                   <p className="mt-0.5 truncate text-sm font-semibold text-ink">{item.title}</p>
                   {item.location ? <p className="truncate text-[11px] text-muted">{item.location}</p> : null}
                 </li>
               ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Certificates */}
+        <Card className="lg:col-span-5">
+          <CardHeader
+            title="Certifications"
+            subtitle="What you have earned, and what needs renewing"
+            icon={<AwardIcon size={16} />}
+            action={
+              <Link to="/certifications" className="inline-flex min-h-8 items-center text-xs font-semibold text-fern-600 hover:underline">
+                Open certifications →
+              </Link>
+            }
+          />
+          {certifications.total === 0 ? (
+            <EmptyState
+              icon={<AwardIcon size={20} />}
+              title="No certificates yet"
+              description="Add a course certificate, licence or award with its proof file and dates."
+              action={
+                <Link to="/certifications">
+                  <Button variant="secondary" size="sm">
+                    <AwardIcon size={14} /> Submit a certificate
+                  </Button>
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="divide-y divide-line-soft">
+              {certifications.next.length === 0 ? (
+                <li className="px-5 py-3 text-xs text-muted">
+                  {certifications.total} certificates on file, none with a future expiry date to track.
+                </li>
+              ) : null}
+              {certifications.next.map((cert) => (
+                <li key={cert.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-fern-100 text-fern-600">
+                    <AwardIcon size={15} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ink">{cert.title}</p>
+                    <p className="truncate text-[11px] text-muted">
+                      {cert.issuer} · expires {formatDateLong(cert.expires_on)}
+                    </p>
+                  </div>
+                  <Chip tone={cert.status.state === 'EXPIRING' ? 'amber' : 'sage'}>{cert.status.label}</Chip>
+                </li>
+              ))}
+              {certifications.expired > 0 ? (
+                <li className="px-5 py-2.5 text-[11px] text-brick">
+                  {certifications.expired} expired {certifications.expired === 1 ? 'certificate needs' : 'certificates need'} replacing.
+                </li>
+              ) : null}
             </ul>
           )}
         </Card>
@@ -236,7 +306,7 @@ export function Dashboard() {
           subtitle="Jump back into what you were studying"
           icon={<BookIcon size={16} />}
           action={
-            <Link to="/library" className="text-xs font-semibold text-fern-600 hover:underline">
+            <Link to="/library" className="inline-flex min-h-8 items-center text-xs font-semibold text-fern-600 hover:underline">
               Open library →
             </Link>
           }
@@ -245,7 +315,7 @@ export function Dashboard() {
           <EmptyState
             icon={<UploadIcon size={20} />}
             title="No documents yet"
-            description="Upload a PDF, a slide deck or a spreadsheet — up to 30 MB each."
+            description="Upload anything — a PDF, a deck, a notebook or a .pbix report, up to 30 MB each."
             action={
               <Link to="/library">
                 <Button size="sm">
@@ -258,7 +328,7 @@ export function Dashboard() {
           <ul className="divide-y divide-line-soft">
             {documents.recent.map((doc) => (
               <li key={doc.id} className="flex items-center gap-3 px-5 py-3">
-                <KindBadge kind={doc.kind} />
+                <KindBadge kind={doc.kind} extension={doc.extension} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{doc.title}</p>
                   <p className="truncate text-[11px] text-muted">
@@ -301,6 +371,8 @@ export function Dashboard() {
           </ul>
         </Card>
       ) : null}
+
+      <DocumentPreview doc={previewing} onClose={() => setPreviewing(null)} onDownload={onDownload} />
     </div>
   );
 }

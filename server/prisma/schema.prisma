@@ -26,6 +26,7 @@ model User {
   createdAt     DateTime           @default(now()) @map("created_at")
   documents     Document[]
   schedule      ScheduleItem[]
+  certifications Certification[]
   codes         VerificationCode[]
 
   @@map("users")
@@ -63,6 +64,29 @@ model Document {
 
   @@index([userId, createdAt])
   @@map("documents")
+}
+
+model Certification {
+  id           Int       @id @default(autoincrement())
+  userId       Int       @map("user_id")
+  title        String
+  issuer       String
+  issuedOn     DateTime? @map("issued_on")
+  expiresOn    DateTime? @map("expires_on")
+  credentialId String?   @map("credential_id")
+  credentialUrl String?  @map("credential_url")
+  notes        String?
+  // The proof itself — optional, because a credential link can stand alone.
+  originalName String?   @map("original_name")
+  storedName   String?   @map("stored_name")
+  mimeType     String?   @map("mime_type")
+  sizeBytes    Int?      @map("size_bytes")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresOn])
+  @@map("certifications")
 }
 
 model ScheduleItem {

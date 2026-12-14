@@ -73,7 +73,7 @@ export function Verify() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout footer={null}>
       <div className="card animate-fade-up p-6 sm:p-7">
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-fern-100 text-fern-600">
           <MailIcon size={20} />
@@ -158,12 +158,12 @@ export function Verify() {
             type="button"
             onClick={onResend}
             disabled={resending || cooldown > 0 || !emailLooksValid}
-            className="inline-flex items-center gap-1.5 font-semibold text-fern-600 transition hover:text-fern-700 disabled:cursor-not-allowed disabled:text-faint"
+            className="inline-flex min-h-8 items-center gap-1.5 font-semibold text-fern-600 transition hover:text-fern-700 disabled:cursor-not-allowed disabled:text-faint"
           >
             <RefreshIcon size={13} />
             {cooldown > 0 ? `Resend in ${cooldown}s` : resending ? 'Sending…' : 'Resend the code'}
           </button>
-          <Link to="/login" className="font-semibold text-muted hover:text-ink">
+          <Link to="/login" className="inline-flex min-h-8 items-center font-semibold text-fern-600 hover:underline">
             Back to sign in
           </Link>
         </div>

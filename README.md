@@ -1,7 +1,8 @@
 # 📚 Personal Learning Center
 
-> One private place for the documents you want to keep — PDFs, slide decks, spreadsheets,
-> notes, e-books — plus a schedule of the classes, deadlines and study blocks you must not forget.
+> One private place for anything you want to keep — PDFs, slide decks, spreadsheets, notebooks,
+> Power BI reports, code, data, images, audio, video, archives — your certifications with their
+> proof, and a schedule of the classes, deadlines and study blocks you must not forget.
 
 A single-user learning workspace. You register with a **Gmail address**, prove it with a
 **six-digit code sent by email**, and from then on everything you upload or plan belongs to you
@@ -15,9 +16,41 @@ route checks the token before it answers.
 | Area | Details |
 |------|---------|
 | **Accounts** | Register → Gmail verification code (6 digits, 10-minute expiry, 5 attempts, 60-second resend cooldown) → sign in. Passwords hashed with bcrypt, sessions with JWT. |
-| **Library** | Drag-and-drop upload of PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, images, e-books and ZIP (30 MB each). Title, subject, tags and a note per file. Search, filter by kind, sort. Open PDFs/images/text in a tab, download everything else. Rename, retag, delete. |
+| **Library** | Drag-and-drop upload of **any file type** (30 MB each) — there is no allow-list, so `.pbix`, `.ipynb`, `.dwg`, `.psd`, `.mp4`, `.onnx` and anything else you can name all go in. Each file is tagged with a kind and colour. Title, subject, tags and a note per file; search, filter by kind, sort. **Built-in previews** for PDF, images, audio, video, text and code, CSV/TSV tables and Jupyter notebooks; everything else (Office decks, `.pbix`, archives, CAD, models) gets a details panel plus download. Rename, retag, delete. |
+| **Certifications** | Submit a certificate with issuer, issue/expiry dates, credential ID, verification link, a note and an optional proof file (any type — PDF, photo, scan). Cards show the state — **Valid**, **Expires in N d**, **Expired** or **No expiry** — with filters, search, edit, download and delete. |
 | **Schedule** | Classes, deadlines and study blocks with start/end, all-day flag, location, notes and a reminder lead time. Agenda grouped by day, upcoming/past filters, mark done, edit, delete. Overdue items surface on the dashboard. |
-| **Overview** | Documents, storage used, uploads this week, plans in the next seven days, today's list, up next, recently added files and a breakdown by file kind. |
+| **Overview** | Documents, storage used, uploads this week, plans in the next seven days, certificates, today's list, up next, recently added files, the certifications that need renewing and a breakdown by file kind. |
+
+---
+
+## 📂 File types
+
+There is **no allow-list**: the upload filter accepts every extension, and a file it has never
+seen before is still stored, labelled with its own extension and downloadable. The kind tables
+(`server/src/lib/fileKinds.js`) only decide the badge, the filter and whether the browser can
+show the file.
+
+| Kind | Examples | In-app preview |
+|------|----------|----------------|
+| `PDF` | `.pdf` | PDF viewer |
+| `DOC` | `.docx` `.doc` `.odt` `.rtf` `.pages` `.hwp` | download |
+| `TEXT` | `.txt` `.md` `.rst` `.tex` `.srt` `.qmd` | text reader |
+| `CODE` | `.js` `.ts` `.py` `.java` `.c` `.rs` `.sql` `.yml` `.html` `.css` | text reader |
+| `NOTEBOOK` | `.ipynb` (nbformat 3 and 4) | markdown, code and saved outputs |
+| `SHEET` | `.xlsx` `.xls` `.ods` `.numbers` | download; `.csv` `.tsv` open as a table |
+| `DATA` | `.json` `.parquet` `.sav` `.sqlite` `.h5` `.nc` | `.json`/`.xml` as text, the rest download |
+| `REPORT` | **`.pbix`** `.pbit` `.rdl` `.twb` `.qvw` | download (open in Power BI / Tableau) |
+| `SLIDES` | `.pptx` `.ppt` `.odp` `.key` | download |
+| `IMAGE` | `.png` `.jpg` `.webp` `.svg` `.gif` `.psd` `.heic` | image viewer |
+| `AUDIO` / `VIDEO` | `.mp3` `.wav` `.flac` / `.mp4` `.webm` `.mov` `.mkv` | media player, with seeking |
+| `BOOK` | `.epub` `.mobi` `.azw3` `.cbz` | download |
+| `ARCHIVE` | `.zip` `.rar` `.7z` `.tar.gz` `.iso` | download |
+| `MODEL` | `.pt` `.onnx` `.safetensors` `.pkl` `.npy` | download |
+| `CAD` | `.dwg` `.dxf` `.step` `.stl` `.obj` `.glb` | download |
+| `DESIGN` | `.psd` `.ai` `.fig` `.sketch` `.blend` | download |
+| `FONT` | `.ttf` `.otf` `.woff2` | download |
+| `EXEC` | `.exe` `.msi` `.apk` `.dmg` | download |
+| `OTHER` | anything else | badge shows the extension, download |
 
 ---
 
@@ -123,7 +156,7 @@ personal-learning-center/
 ├── server/
 │   ├── prisma.config.ts         # Prisma 7 config (schema path, migrations, DATABASE_URL)
 │   ├── prisma/
-│   │   ├── schema.prisma        # users, verification_codes, documents, schedule_items
+│   │   ├── schema.prisma        # users, verification_codes, documents, certifications, schedule_items
 │   │   ├── migrations/          # SQL migrations (source of truth)
 │   │   └── data.db              # the SQLite database (git-ignored)
 │   ├── uploads/                 # uploaded files (git-ignored)
@@ -132,13 +165,13 @@ personal-learning-center/
 │       ├── config.js            # .env parsing, upload dir, mail flags
 │       ├── db.js                # Prisma client + publicUser()
 │       ├── middleware/          # requireAuth, multer upload + kind detection
-│       ├── routes/              # auth, documents, schedule, dashboard
+│       ├── routes/              # auth, documents, certifications, schedule, dashboard
 │       └── services/            # mailer (Gmail SMTP), verification codes
 └── web/
     ├── index.html
     ├── vite.config.js           # :5180, proxies /api → :4100
     └── src/
-        ├── pages/               # Register, Verify, Login, Dashboard, Documents, Schedule
+        ├── pages/               # Register, Verify, Login, Dashboard, Documents, Certifications, Schedule
         ├── components/          # AppShell, AuthLayout, ui primitives, icons
         ├── context/             # Auth (JWT in localStorage), Toasts
         └── lib/                 # api client, file open/download, formatting, constants
@@ -162,11 +195,16 @@ Responses are `{ "data": … }` on success and `{ "error": "…" }` on failure. 
 | `GET` | `/api/documents` | List/filter `?q=&kind=&sort=` + library totals |
 | `POST` | `/api/documents` | Upload (`multipart/form-data`: `file`, `title`, `subject`, `tags`, `description`) |
 | `PATCH` | `/api/documents/:id` | Rename / retag / note |
-| `GET` | `/api/documents/:id/view` | Inline (PDF, image, text) or attachment |
+| `GET` | `/api/documents/:id/view` | Inline for previewable kinds (PDF, image, audio, video, text, notebooks, CSV), attachment otherwise; honours single `Range` requests |
 | `GET` | `/api/documents/:id/download` | Download with the original filename |
 | `DELETE` | `/api/documents/:id` | Delete row + stored file |
 | `GET` | `/api/schedule` | `?scope=upcoming\|past\|all` |
 | `POST` | `/api/schedule` | Create a plan |
+| `GET` | `/api/certifications` | List with `?q=&state=` + counts per state |
+| `POST` | `/api/certifications` | Submit (`multipart/form-data`: `file` optional, `title`, `issuer`, `issued_on`, `expires_on`, `credential_id`, `credential_url`, `notes`) |
+| `PATCH` | `/api/certifications/:id` | Edit the details |
+| `GET` | `/api/certifications/:id/view` \| `/download` | Open or download the proof file |
+| `DELETE` | `/api/certifications/:id` | Delete the certificate and its proof file |
 | `PATCH` | `/api/schedule/:id` | Edit / change status (`PLANNED`, `DONE`, `CANCELLED`) |
 | `DELETE` | `/api/schedule/:id` | Delete a plan |
 | `GET` | `/api/dashboard` | Everything the overview screen needs |
@@ -214,7 +252,7 @@ Responses are `{ "data": … }` on success and `{ "error": "…" }` on failure. 
   *Resend the code* on the verify screen.
 - **“This account already exists”** — sign in instead; verification codes are only for new,
   unverified accounts.
-- **Uploads rejected** — the extension is not on the allow-list, or the file is over 30 MB.
+- **Uploads rejected** — only when the file is over 30 MB (`MAX_UPLOAD_MB` in `.env`). Every extension is accepted.
 
 ---
 

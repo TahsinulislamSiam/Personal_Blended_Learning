@@ -3,6 +3,8 @@ import { prisma } from '../db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, ok } from '../util/http.js';
 import { extensionOf } from '../middleware/upload.js';
+import { previewModeFor } from '../lib/fileKinds.js';
+import { certificateStatus } from './certifications.js';
 import { publicUser } from '../db.js';
 
 export const dashboardRouter = express.Router();
@@ -43,7 +45,7 @@ dashboardRouter.get(
     const userId = req.user.id;
     const now = new Date();
 
-    const [documentTotals, recentDocuments, today, upcoming, overdue, weekCount, recentUploads] = await Promise.all([
+    const [documentTotals, recentDocuments, today, upcoming, overdue, weekCount, recentUploads, certifications] = await Promise.all([
       prisma.document.aggregate({
         where: { userId },
         _count: { _all: true },
@@ -74,7 +76,19 @@ dashboardRouter.get(
       prisma.document.count({
         where: { userId, createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) } },
       }),
+      prisma.certification.findMany({
+        where: { userId },
+        orderBy: [{ expiresOn: 'asc' }, { createdAt: 'desc' }],
+      }),
     ]);
+
+    const certificationRows = certifications.map((row) => ({
+      id: row.id,
+      title: row.title,
+      issuer: row.issuer,
+      expires_on: row.expiresOn,
+      status: certificateStatus(row.expiresOn),
+    }));
 
     const kinds = await prisma.document.groupBy({
       by: ['kind'],
@@ -95,12 +109,21 @@ dashboardRouter.get(
           title: row.title,
           kind: row.kind,
           extension: extensionOf(row.originalName),
+          preview: previewModeFor(row.originalName, row.kind, row.mimeType ?? ''),
           subject: row.subject,
           size_bytes: row.sizeBytes,
           created_at: row.createdAt,
           view_url: `/api/documents/${row.id}/view`,
           download_url: `/api/documents/${row.id}/download`,
         })),
+      },
+      certifications: {
+        total: certificationRows.length,
+        expiring: certificationRows.filter((row) => row.status.state === 'EXPIRING').length,
+        expired: certificationRows.filter((row) => row.status.state === 'EXPIRED').length,
+        next: certificationRows
+          .filter((row) => row.expires_on && row.status.days !== null && row.status.days >= 0)
+          .slice(0, 3),
       },
       schedule: {
         today: today.map(scheduleShape),

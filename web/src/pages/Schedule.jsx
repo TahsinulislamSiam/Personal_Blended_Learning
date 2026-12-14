@@ -200,7 +200,7 @@ export function Schedule() {
             type="button"
             onClick={() => setParams(entry.value === 'upcoming' ? {} : { scope: entry.value })}
             className={cx(
-              'rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
+              'inline-flex min-h-9 items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition',
               scope === entry.value
                 ? 'border-fern-300 bg-fern-100 text-fern-700'
                 : 'border-line bg-surface text-muted hover:border-fern-300 hover:text-ink',
@@ -234,7 +234,7 @@ export function Schedule() {
             <section key={group.key}>
               <div className="mb-2 flex items-center gap-2 px-1">
                 <h2 className="text-xs font-bold tracking-[0.14em] text-fern-600 uppercase">{dayHeading(group.date)}</h2>
-                <span className="text-[10px] text-faint">
+                <span className="text-[11px] text-faint">
                   {new Date(group.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
                 </span>
                 <span className="h-px flex-1 bg-line" />
@@ -251,7 +251,7 @@ export function Schedule() {
                           {item.all_day ? 'All day' : formatTime(item.starts_at)}
                         </p>
                         {!item.all_day && item.ends_at ? (
-                          <p className="text-[10px] text-faint tabular-nums">{formatTime(item.ends_at)}</p>
+                          <p className="text-[11px] text-faint tabular-nums">{formatTime(item.ends_at)}</p>
                         ) : null}
                       </div>
 
@@ -277,7 +277,7 @@ export function Schedule() {
                         {item.notes ? (
                           <p className="mt-1 text-xs leading-relaxed whitespace-pre-wrap text-muted">{item.notes}</p>
                         ) : null}
-                        <p className="mt-1 text-[10px] text-faint">
+                        <p className="mt-1 text-[11px] text-faint">
                           {item.all_day ? 'All day' : formatRange(item.starts_at, item.ends_at)}
                         </p>
                       </div>

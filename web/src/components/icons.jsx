@@ -184,6 +184,21 @@ export const ArrowRightIcon = (props) => (
   </Svg>
 );
 
+export const AwardIcon = (props) => (
+  <Svg {...props}>
+    <circle cx="12" cy="9.5" r="5.5" />
+    <path d="M8.5 14.2L7 21l5-2.6L17 21l-1.5-6.8" />
+    <path d="M10.3 9.6l1.2 1.3 2.3-2.5" />
+  </Svg>
+);
+
+export const LinkIcon = (props) => (
+  <Svg {...props}>
+    <path d="M10 13.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L11 7.5" />
+    <path d="M14 10.5a3.5 3.5 0 0 0-5 0L6.5 13a3.5 3.5 0 0 0 5 5L13 16.5" />
+  </Svg>
+);
+
 export const AlertIcon = (props) => (
   <Svg {...props}>
     <path d="M12 4.5l8.5 15H3.5z" />

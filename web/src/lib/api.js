@@ -80,6 +80,31 @@ async function blob(path) {
   return response.blob();
 }
 
+/** Multipart POST with progress — fetch() cannot report upload progress. */
+function uploadWithProgress(path, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${BASE}${path}`);
+    const token = tokenStore.get();
+    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      let payload = {};
+      try {
+        payload = JSON.parse(xhr.responseText || '{}');
+      } catch {
+        payload = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300) return resolve(payload.data);
+      return reject(new ApiError(payload.error || 'That file could not be uploaded.', { status: xhr.status }));
+    };
+    xhr.onerror = () => reject(new ApiError('The upload failed. Check your connection.', {}));
+    xhr.send(formData);
+  });
+}
+
 export const api = {
   health: () => request('/api/health'),
 
@@ -98,29 +123,7 @@ export const api = {
       ).toString();
       return request(`/api/documents${query ? `?${query}` : ''}`);
     },
-    upload: (formData, onProgress) =>
-      new Promise((resolve, reject) => {
-        // XHR only for uploads: fetch() cannot report progress.
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', `${BASE}/api/documents`);
-        const token = tokenStore.get();
-        if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-        xhr.upload.onprogress = (event) => {
-          if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
-        };
-        xhr.onload = () => {
-          let payload = {};
-          try {
-            payload = JSON.parse(xhr.responseText || '{}');
-          } catch {
-            payload = {};
-          }
-          if (xhr.status >= 200 && xhr.status < 300) return resolve(payload.data);
-          return reject(new ApiError(payload.error || 'That file could not be uploaded.', { status: xhr.status }));
-        };
-        xhr.onerror = () => reject(new ApiError('The upload failed. Check your connection.', {}));
-        xhr.send(formData);
-      }),
+    upload: (formData, onProgress) => uploadWithProgress('/api/documents', formData, onProgress),
     update: (id, body) => request(`/api/documents/${id}`, { method: 'PATCH', body }),
     remove: (id) => request(`/api/documents/${id}`, { method: 'DELETE' }),
     blob,
@@ -136,6 +139,19 @@ export const api = {
     create: (body) => request('/api/schedule', { method: 'POST', body }),
     update: (id, body) => request(`/api/schedule/${id}`, { method: 'PATCH', body }),
     remove: (id) => request(`/api/schedule/${id}`, { method: 'DELETE' }),
+  },
+
+  certifications: {
+    list: (params = {}) => {
+      const query = new URLSearchParams(
+        Object.entries(params).filter(([, value]) => value !== '' && value != null),
+      ).toString();
+      return request(`/api/certifications${query ? `?${query}` : ''}`);
+    },
+    create: (formData, onProgress) => uploadWithProgress('/api/certifications', formData, onProgress),
+    update: (id, body) => request(`/api/certifications/${id}`, { method: 'PATCH', body }),
+    remove: (id) => request(`/api/certifications/${id}`, { method: 'DELETE' }),
+    blob,
   },
 
   dashboard: () => request('/api/dashboard'),

@@ -8,6 +8,7 @@ import { authRouter } from './routes/auth.js';
 import { documentsRouter } from './routes/documents.js';
 import { scheduleRouter } from './routes/schedule.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { certificationsRouter } from './routes/certifications.js';
 import { checkMailer, getMailStatus } from './services/mailer.js';
 import { shutdown } from './db.js';
 import { fail } from './util/http.js';
@@ -54,6 +55,7 @@ app.get('/api/mail/status', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/documents', documentsRouter);
 app.use('/api/schedule', scheduleRouter);
+app.use('/api/certifications', certificationsRouter);
 app.use('/api/dashboard', dashboardRouter);
 
 app.use('/api', (req, res) => fail(res, 404, `No route matches ${req.method} ${req.originalUrl}`));

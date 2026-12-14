@@ -40,7 +40,7 @@ export function Login() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout footer={null}>
       <div className="card animate-fade-up p-6 sm:p-7">
         <h2 className="text-xl font-bold tracking-tight text-ink">Welcome back</h2>
         <p className="mt-1 text-xs text-muted">Sign in to reach your documents and your schedule.</p>
@@ -105,7 +105,7 @@ export function Login() {
           </Button>
         </form>
 
-        <p className="mt-4 text-center text-[11px] text-faint">
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-faint">
           New here?{' '}
           <Link to="/register" className="font-semibold text-fern-600 hover:underline">
             Create an account

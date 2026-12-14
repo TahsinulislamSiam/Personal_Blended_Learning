@@ -2,18 +2,38 @@
 
 export const KIND_META = {
   PDF: { label: 'PDF', tone: 'brick', glyph: 'PDF' },
-  SLIDES: { label: 'Slides', tone: 'amber', glyph: 'PPT' },
   DOC: { label: 'Document', tone: 'sky', glyph: 'DOC' },
   TEXT: { label: 'Text', tone: 'sky', glyph: 'TXT' },
+  CODE: { label: 'Code', tone: 'sky', glyph: '</>' },
+  NOTEBOOK: { label: 'Notebook', tone: 'amber', glyph: 'IPY' },
+  SLIDES: { label: 'Slides', tone: 'amber', glyph: 'PPT' },
   SHEET: { label: 'Sheet', tone: 'sage', glyph: 'XLS' },
+  DATA: { label: 'Data', tone: 'sage', glyph: 'DAT' },
+  REPORT: { label: 'Report', tone: 'amber', glyph: 'BI' },
   IMAGE: { label: 'Image', tone: 'fern', glyph: 'IMG' },
+  AUDIO: { label: 'Audio', tone: 'fern', glyph: 'WAV' },
+  VIDEO: { label: 'Video', tone: 'fern', glyph: 'MP4' },
   ARCHIVE: { label: 'Archive', tone: 'muted', glyph: 'ZIP' },
   BOOK: { label: 'E-book', tone: 'amber', glyph: 'EPUB' },
-  OTHER: { label: 'File', tone: 'muted', glyph: 'FILE' },
+  MODEL: { label: 'Model', tone: 'muted', glyph: 'ML' },
+  DESIGN: { label: 'Design', tone: 'fern', glyph: 'AI' },
+  CAD: { label: 'CAD', tone: 'sage', glyph: '3D' },
+  FONT: { label: 'Font', tone: 'muted', glyph: 'Aa' },
+  EXEC: { label: 'Program', tone: 'muted', glyph: 'EXE' },
+  OTHER: { label: 'File', tone: 'muted', glyph: null },
 };
 
-export function kindMeta(kind) {
-  return KIND_META[kind] ?? KIND_META.OTHER;
+/**
+ * Badge metadata for a file. Unknown kinds still get a badge, labelled with the
+ * file's own extension, so nothing in the library ever looks "unsupported".
+ */
+export function kindMeta(kind, extension = '') {
+  const meta = KIND_META[kind] ?? KIND_META.OTHER;
+  const fromExt = String(extension ?? '')
+    .replace(/[^a-z0-9+]/gi, '')
+    .toUpperCase()
+    .slice(0, 4);
+  return { ...meta, glyph: meta.glyph ?? (fromExt || 'FILE') };
 }
 
 /** Chip classes per tone (kept explicit so Tailwind can see the classes). */
@@ -38,12 +58,24 @@ export const TONE_BLOCK = {
 export const KIND_FILTERS = [
   { value: 'ALL', label: 'Everything' },
   { value: 'PDF', label: 'PDFs' },
-  { value: 'SLIDES', label: 'Slides' },
   { value: 'DOC', label: 'Documents' },
+  { value: 'SLIDES', label: 'Slides' },
   { value: 'SHEET', label: 'Sheets' },
   { value: 'TEXT', label: 'Text' },
+  { value: 'CODE', label: 'Code' },
+  { value: 'NOTEBOOK', label: 'Notebooks' },
+  { value: 'DATA', label: 'Data' },
+  { value: 'REPORT', label: 'BI reports' },
   { value: 'IMAGE', label: 'Images' },
+  { value: 'AUDIO', label: 'Audio' },
+  { value: 'VIDEO', label: 'Video' },
+  { value: 'BOOK', label: 'E-books' },
+  { value: 'MODEL', label: 'Models' },
+  { value: 'CAD', label: 'CAD / 3D' },
+  { value: 'DESIGN', label: 'Design' },
   { value: 'ARCHIVE', label: 'Archives' },
+  { value: 'EXEC', label: 'Programs' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 export const SORT_OPTIONS = [
@@ -61,6 +93,3 @@ export const REMINDER_OPTIONS = [
   { value: 60, label: '1 hour before' },
   { value: 1440, label: '1 day before' },
 ];
-
-export const ACCEPT_ATTRIBUTE =
-  '.pdf,.doc,.docx,.odt,.rtf,.txt,.md,.tex,.ppt,.pptx,.odp,.key,.xls,.xlsx,.ods,.csv,.png,.jpg,.jpeg,.webp,.gif,.svg,.zip,.epub,.mobi';
